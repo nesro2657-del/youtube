@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Clone - Frontend Replication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for dark mode and scrollbar */
+        :root {
+            --bg-color: #0f0f0f;
+            --text-color: #ffffff;
+            --card-bg: #212121;
+            --hover-bg: #333333;
+            --red-yt: #ff0000;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Styling the scrollbar for aesthetics in dark mode */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px; /* Added for horizontal scroll */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #4c4c4c;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background-color: #1f1f1f;
+        }
+
+        /* Hide scrollbar for the filter chips bar (like the actual YouTube site) */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+
+        /* Ensures the main content area takes full height below the header */
+        .main-content-area {
+            height: calc(100vh - 56px); /* 56px is the height of the fixed header */
+        }
+        
+        /* SIDEBAR TRANSITION: Start state (mobile/collapsed) */
+        #sidebar {
+            transform: translateX(-100%);
+            /* Add shadow to pop over content on mobile */
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5); 
+        }
+        /* State when 'open' class is added (by JS toggle) */
+        #sidebar.open {
+            transform: translateX(0);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'yt-red': '#ff0000',
+                        'yt-dark': '#0f0f0f',
+                        'yt-card': '#212121',
+                        'yt-hover': '#333333',
+                        'yt-text': '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="overflow-hidden">
+
+    <header id="header" class="fixed top-0 left-0 right-0 h-14 bg-yt-dark flex items-center justify-between px-4 z-20 border-b border-[#333333]">
+        <div class="flex items-center space-x-4">
+            <button id="menu-btn" class="p-2 hover:bg-yt-hover rounded-full transition-colors">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <div class="flex items-center text-xl font-bold">
+                <i data-lucide="youtube" class="w-8 h-8 text-yt-red mr-1"></i>
+                <span class="tracking-tighter">YouTube</span>
+               
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center w-2/5 max-w-lg">
+            <input type="text" placeholder="Search" class="w-full h-10 px-4 py-2 bg-[#121212] border border-[#333333] rounded-l-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <button class="bg-yt-card h-10 w-16 flex items-center justify-center border border-[#333333] border-l-0 rounded-r-full hover:bg-yt-hover transition-colors">
+                <i data-lucide="search" class="w-5 h-5 text-gray-300"></i>
+            </button>
+            <button class="ml-4 p-2 bg-yt-card hover:bg-yt-hover rounded-full transition-colors">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <button class="p-2 hidden sm:block hover:bg-yt-hover rounded-full transition-colors">
+                <i data-lucide="video" class="w-6 h-6"></i>
+            </button>
+            <button class="p-2 hover:bg-yt-hover rounded-full transition-colors">
+                <i data-lucide="bell" class="w-6 h-6"></i>
+            </button>
+            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-sm font-semibold cursor-pointer">
+                A
+            </div>
+        </div>
+    </header>
+
+    <div class="flex pt-14">
+        
+        <nav id="sidebar" class="fixed top-14 left-0 w-60 bg-yt-dark h-full overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out z-10">
+            <div class="p-2 border-b border-[#333333]">
+                <a href="#" class="flex items-center p-2 rounded-lg bg-yt-hover transition-colors">
+                    <i data-lucide="home" class="w-6 h-6 mr-6"></i>
+                    <span>Home</span>
+                </a>
+                 <div class="p-3 space-y-1">
+        <a href="#" class="flex items-center p-2 rounded-lg bg-[#272727] hover:bg-[#3f3f3f]">
+            <i data-lucide="home" class="w-5 h-5 mr-5"></i>
+            <span class="text-sm font-medium">Home</span>
+        </a>
+    </div>
+                <a href="#" class="flex items-center p-2 rounded-lg hover:bg-yt-hover transition-colors mt-1">
+                    <i data-lucide="zap" class="w-6 h-6 mr-6 text-yt-red"></i>
+                    <span>Shorts</span>
+                </a>
+                <a href="#" class="flex items-center p-2 rounded-lg hover:bg-yt-hover transition-colors mt-1">
+                    <i data-lucide="play-circle" class="w-6 h-6 mr-6"></i>
+                    <span>Subscriptions</span>
+                </a>
+                <a href="#" class="flex items-center p-2 rounded-lg hover:bg-yt-hover transition-colors mt-1">
+                    <i data-lucide="play-circle" class="w-6 h-6 mr-6"></i>
+                    <span>You</span>
+                </a>
+            </div> 
+        </nav>
+
+        <main id="main-content" class="flex-1 overflow-y-auto custom-scrollbar transition-all duration-300 ease-in-out px-4 py-4 main-content-area">
+
+            <div class="fixed top-14 left-0 right-0 bg-yt-dark py-3 px-4 z-10 border-b border-[#333333] overflow-x-auto whitespace-nowrap scrollbar-hide">
+                <div id="filter-chips" class="inline-flex space-x-3 transition-all duration-300">
+                    <button class="bg-white text-black text-sm px-4 py-1.5 rounded-lg font-medium hover:bg-gray-200 transition-colors">All</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">videos</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Music</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Live</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Coding</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Recently Uploaded</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Gaming</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Science</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">News</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Movies</button>
+                    <button class="bg-yt-card text-white text-sm px-4 py-1.5 rounded-lg hover:bg-yt-hover transition-colors">Travel</button>
+                </div>
+            </div>
+
+            <div class="pb-10 pt-[70px]">
+
+                <section class="mt-4 mb-8 border-t border-b border-[#333333] py-6">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i data-lucide="zap" class="w-6 h-6 text-yt-red"></i>
+                        <h2 class="text-xl font-bold">Shorts</h2>
+                    </div>
+                    
+                    <div class="flex flex-nowrap space-x-4 overflow-x-auto pb-2 custom-scrollbar scrollbar-hide">
+                        
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video
+                                    src="./Wasenu_Damise_-simboo_(Officila_video)(480p).mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=TikTok+Style+Video">
+                                </video>
+                                
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">nesro TikTok Viral Moment</p>
+                                    <p class="text-xs text-gray-400 mt-1">1.8M views</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video 
+                                    src="./video_2025-12-05_20-52-10.mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=Short+Loading+3"
+                                >
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">The Funniest nesro umer</p>
+                                    <p class="text-xs text-gray-400 mt-1">2.1M views</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video 
+                                    src="./video_2025-12-05_20-52-37 (2).mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=Short+Loading+4"
+                                >
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">information science New Console</p>
+                                    <p class="text-xs text-gray-400 mt-1">88K views</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video 
+                                    src="./video_2025-12-05_20-52-37 (3).mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=Short+Loading+5"
+                                >      
+                                </video>
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">yusuf music new oromoo music</p>
+                                    <p class="text-xs text-gray-400 mt-1">1.4M views</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video 
+                                    src="./Wayyamaa_Tunni_Coming_Soon...2025(360p).mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=Short+Loading+1"
+                                >
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">new oromoo music 2025</p>
+                                    <p class="text-xs text-gray-400 mt-1">76K views</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-40 flex-shrink-0 cursor-pointer transform hover:scale-[1.05] transition-transform duration-300">
+                            <div class="w-full aspect-[9/16] rounded-xl overflow-hidden bg-[#2a2a2a] relative shadow-lg">
+                                <video
+                                    src="./video_2025-12-05_20-52-37 (5).mp4" 
+                                    class="w-full h-full object-cover" 
+                                    autoplay loop muted preload="auto" 
+                                    poster="https://placehold.co/160x280/2a2a2a/ffffff?text=Short+Loading+0">
+                                </video>
+                                <div class="absolute inset-x-0 bottom-0 p-2 pt-8 bg-gradient-to-t from-black/80 to-transparent">
+                                    <p class="text-sm font-semibold line-clamp-2">new oromoo music 2025 tiktok</p>
+                                    <p class="text-xs text-gray-400 mt-1">102K views</p>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                </section>
+                
+                <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10">
+                    </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Use royalty-free video paths for the mock embeds
+        const VIDEO_SOURCES = [
+            './video_2025-12-05_20-52-10.mp4',
+            './video_2025-12-05_20-52-37 (5).mp4',
+            './video_2025-12-05_20-52-37 (3).mp4',
+            './video_2025-12-05_20-52-37 (4).mp4',
+            './video_2025-12-05_20-52-37 (2).mp4',
+            './Caalaa_Dagafaa_°°Maal_Taana°°_New_2021_Oromoo_music360p.mp4',
+            './Fayisa_Lededa_-_Ani_Siin_Jira_(Official_Video)(360p).mp4',
+            './Afro_Gisho_ft_Jiregna_Shiferaw_Rakkoo_99_New_Ethiopian_Oromo_Music.mp4',
+            './Wayyamaa_Tunni_Coming_Soon...2025(360p).mp4',
+            './Wasenu_Damise_-simboo_(Officila_video)(480p).mp4' // Renamed file
+        ];
+        const SIDEBAR_WIDTH = '15rem'; // w-60 equivalent
+
+        // FUNCTION 1: Dynamic Video Card Generator
+        function createVideoCard(index) {
+            const title = `Video Title  ${index}: new oromoo music 2025 tiktok viral content`;
+            const channel = `Developer Zone ${index}`;
+            const views = `${(Math.random() * 1000).toFixed(0)}K views`;
+            const time = `${(Math.random() * 10).toFixed(0)} days ago`;
+            const duration = `${(Math.random() * 10 + 1).toFixed(0)}:${(Math.random() * 59).toFixed(0).padStart(2, '0')}`;
+            const color = ['bg-yellow-500', 'bg-blue-500', 'bg-green-500', 'bg-red-500'][index % 4];
+            
+            // Cycle through the new list of video sources
+            const videoSource = VIDEO_SOURCES[index % VIDEO_SOURCES.length];
+            return `
+                <div class="group cursor-pointer transform hover:scale-[1.02] transition-transform duration-300">
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-yt-card group-hover:rounded-none transition-all duration-300">
+                        <video 
+                            src="${videoSource}" 
+                            class="w-full h-full object-cover" 
+                            autoplay loop muted preload="auto" 
+                            poster="https://placehold.co/400x225/252525/ffffff?text=Video+Loading..."
+                        >
+                            Your browser does not support the video tag.
+                        </video>
+                        <span class="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-1.5 py-0.5 rounded-md">${duration}</span>
+                    </div>
+                    <div class="flex mt-3 space-x-3">
+                        <div class="w-9 h-9 ${color} rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold">
+                            C${index}
+                        </div>
+                        <div>
+                            <h3 class="text-white text-base font-semibold line-clamp-2 leading-tight">
+                                ${title}
+                            </h3>
+                            <p class="text-sm text-gray-400 hover:text-white mt-1 transition-colors">${channel}</p>
+                            <p class="text-xs text-gray-500">${views} &bullet; ${time}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // FUNCTION 2: Simplified Sidebar Toggle Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide icons
+            lucide.createIcons();
+            
+            // Inject video cards into the grid
+            const videoGrid = document.getElementById('video-grid');
+            for (let i = 1; i <= 20; i++) {
+                videoGrid.innerHTML += createVideoCard(i);
+            }
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const filterChipsContainer = document.getElementById('filter-chips').parentNode;
+            
+            /** Toggles sidebar state and main content margin on desktop */
+            function toggleSidebar(forceOpen) {
+                const isDesktop = window.innerWidth >= 768;
+                let isOpen = sidebar.classList.contains('open');
+
+                // Determine the new state
+                if (typeof forceOpen !== 'undefined') {
+                    isOpen = forceOpen;
+                } else {
+                    isOpen = !isOpen; // Toggle
+                }
+                
+                // Apply the class for CSS transition
+                sidebar.classList.toggle('open', isOpen);
+                
+                if (isDesktop) {
+                    // Set margin for the main content only on desktop
+                    mainContent.style.marginLeft = isOpen ? SIDEBAR_WIDTH : '0';
+                    // Adjust filter chips position based on sidebar state
+                    filterChipsContainer.style.paddingLeft = isOpen ? SIDEBAR_WIDTH : '0';
+                    // Ensure fixed sidebar is not overlapping on content flow
+                    sidebar.style.left = '0';
+                } else {
+                    // Always ensure margin is zero on mobile, and fixed sidebar is off-screen when closed
+                    mainContent.style.marginLeft = '0';
+                    filterChipsContainer.style.paddingLeft = '0';
+                    // On mobile, the sidebar transitions its position
+                }
+            }
+            
+            // Initial setup: open sidebar by default on desktop
+            if (window.innerWidth >= 768) {
+                // Ensure sidebar is positioned correctly before opening it
+                sidebar.style.transform = 'translateX(0)';
+                sidebar.classList.add('open');
+                mainContent.style.marginLeft = SIDEBAR_WIDTH;
+                filterChipsContainer.style.paddingLeft = SIDEBAR_WIDTH;
+            }
+
+            // Button click handler
+            menuBtn.addEventListener('click', () => toggleSidebar());
+
+            // Handle window resize for responsiveness
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    // On desktop, default state is open
+                    toggleSidebar(true);
+                } else {
+                    // On mobile, default state is closed
+                    toggleSidebar(false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
